@@ -1,0 +1,26 @@
+import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from "react";
+import { initialState, reducer, type Action, type AppState } from "./reducer";
+
+const StateContext = createContext<AppState | null>(null);
+const DispatchContext = createContext<Dispatch<Action> | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  return (
+    <StateContext.Provider value={state}>
+      <DispatchContext.Provider value={dispatch}>{children}</DispatchContext.Provider>
+    </StateContext.Provider>
+  );
+}
+
+export function useAppState(): AppState {
+  const value = useContext(StateContext);
+  if (!value) throw new Error("useAppState must be used inside AppProvider");
+  return value;
+}
+
+export function useAppDispatch(): Dispatch<Action> {
+  const value = useContext(DispatchContext);
+  if (!value) throw new Error("useAppDispatch must be used inside AppProvider");
+  return value;
+}

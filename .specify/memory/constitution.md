@@ -32,13 +32,13 @@ When rules conflict, the higher item wins.
 - **Bundled tools:** yt-dlp and ffmpeg ship inside the installer. A newer version reaches users through a new release.
 - **yt-dlp arguments:** Rust builds every argument from fixed choices and an allow-list of advanced options. Free-text arguments are not accepted. Each new option gets a risk review.
 - Do not disable CSP, sandboxing, or capability checks to work around build or runtime errors.
-- Do not expose raw shell execution or arbitrary file deletion to the frontend.
+- Do not expose raw shell execution or arbitrary file deletion to the frontend. The one allowed deletion is the file recorded for a download entry, after the user chooses "delete file" and confirms a warning that it is permanent. No deletion command may take a path from the frontend. The only path the frontend may send to Rust is the destination folder chosen with the native folder picker, and Rust validates it per the path rules above.
 - Check that `capabilities/` and `tauri.conf.json` match any newly added commands.
 
 ## 4. Data Integrity
 
 - Never overwrite an existing file. Rename the new one automatically.
-- Partial downloads are clearly marked and never shown as complete.
+- Temporary and partial files of a cancelled or failed download are deleted. Only complete files appear in the destination. An item counts as complete once its file is in the destination and its record is saved.
 
 ## 5. Error Handling
 
@@ -95,4 +95,8 @@ When rules conflict, the higher item wins.
 - Change this document only as a separate change, never inside feature work.
 - Each amendment states its reason and raises the version number.
 
-**Version:** 1.0.0 | **Ratified:** 2026-12-19
+**Version:** 1.1.1 | **Ratified:** 2026-12-19 | **Amended:** 2026-12-23
+
+**Amendment 1.1.1 reason:** the 1.1.0 wording "no command may take a path" was meant for deletion only and contradicted the destination-folder setting (found by `/speckit-analyze`, finding C1).
+
+**Amendment 1.1.0 reason:** spec 001 clarifications: removal of partial files on cancel or failure (FR-017) and permanent deletion of a recorded file after confirmation (FR-029).

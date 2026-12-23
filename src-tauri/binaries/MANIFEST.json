@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "note": "Pinned tools bundled with Remora. Update only as a deliberate change with a decision record and a quickstart run (constitution section 3, research R1).",
+  "tools": [
+    {
+      "name": "yt-dlp",
+      "sidecar": "binaries/yt-dlp-x86_64-pc-windows-msvc.exe",
+      "version": "TBD (pin before the first release)",
+      "source": "TBD: official yt-dlp release for Windows x64",
+      "sha256": "TBD",
+      "licence": "Unlicense"
+    },
+    {
+      "name": "ffmpeg",
+      "sidecar": "binaries/ffmpeg-x86_64-pc-windows-msvc.exe",
+      "version": "TBD (pin before the first release)",
+      "source": "TBD: LGPL build of ffmpeg for Windows x64 (decided 2026-12-23)",
+      "sha256": "TBD",
+      "licence": "LGPL 2.1 or later; keep the licence text and a source link with the installer"
+    }
+  ]
+}

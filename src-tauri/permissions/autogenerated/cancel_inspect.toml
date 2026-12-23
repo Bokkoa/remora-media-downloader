@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cancel-inspect"
+description = "Enables the cancel_inspect command without any pre-configured scope."
+commands.allow = ["cancel_inspect"]
+
+[[permission]]
+identifier = "deny-cancel-inspect"
+description = "Denies the cancel_inspect command without any pre-configured scope."
+commands.deny = ["cancel_inspect"]

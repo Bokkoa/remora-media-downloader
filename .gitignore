@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Rust build output and bundled tool binaries (pinned in src-tauri/binaries/MANIFEST.json)
+src-tauri/target/
+src-tauri/binaries/*.exe

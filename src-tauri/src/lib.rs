@@ -1,33 +1,25 @@
-//! Composition root: wires infrastructure into application use cases
-//! and exposes them to the frontend through the presentation layer.
+//! Remora backend.
+//!
+//! Layers (constitution section 2): `core` holds the rules and imports neither Tauri nor
+//! yt-dlp, `adapters` is the only code that knows the external tools, and `ipc` is the
+//! Tauri glue. This file is the composition root.
 
-mod application;
-mod domain;
-mod infrastructure;
-mod presentation;
+pub mod adapters;
+pub mod core;
+pub mod ipc;
 
-use std::sync::Arc;
-
-use application::use_cases::{CreateDownloadUseCase, ListDownloadsUseCase};
-use infrastructure::persistence::InMemoryDownloadRepository;
-use presentation::{commands, state::AppState};
-
+/// Starts the application.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let download_repository = Arc::new(InMemoryDownloadRepository::new());
-
-    let state = AppState {
-        create_download: CreateDownloadUseCase::new(download_repository.clone()),
-        list_downloads: ListDownloadsUseCase::new(download_repository),
-    };
-
-    tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .manage(state)
-        .invoke_handler(tauri::generate_handler![
-            commands::download_commands::create_download,
-            commands::download_commands::list_downloads,
-        ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+    let result = tauri::Builder::default()
+        // The single-instance plugin must be registered first. Forwarding a second launch's
+        // Remora link to the running window is added in task T095.
+        .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_dialog::init())
+        .run(tauri::generate_context!());
+    if let Err(error) = result {
+        eprintln!("Remora failed to start: {error}");
+        std::process::exit(1);
+    }
 }

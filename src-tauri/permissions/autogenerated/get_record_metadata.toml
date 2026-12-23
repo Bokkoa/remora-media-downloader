@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-record-metadata"
+description = "Enables the get_record_metadata command without any pre-configured scope."
+commands.allow = ["get_record_metadata"]
+
+[[permission]]
+identifier = "deny-get-record-metadata"
+description = "Denies the get_record_metadata command without any pre-configured scope."
+commands.deny = ["get_record_metadata"]

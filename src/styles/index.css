@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* Remora themes. Text/background pairs must keep 4.5:1 (checked by src/test/contrast.test.ts). */
+@plugin "daisyui/theme" {
+  name: "remora-light";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #f4f7fb;
+  --color-base-200: #e6ecf5;
+  --color-base-300: #d3dcea;
+  --color-base-content: #14202e;
+  --color-primary: #1d4ed8;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0f766e;
+  --color-secondary-content: #ffffff;
+  --color-accent: #7c3aed;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1e293b;
+  --color-neutral-content: #f1f5f9;
+  --color-info: #0369a1;
+  --color-info-content: #ffffff;
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-warning: #b45309;
+  --color-warning-content: #ffffff;
+  --color-error: #b91c1c;
+  --color-error-content: #ffffff;
+  --radius-box: 1rem;
+  --radius-field: 0.625rem;
+}
+
+@plugin "daisyui/theme" {
+  name: "remora-dark";
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #0f172a;
+  --color-base-200: #172036;
+  --color-base-300: #24304a;
+  --color-base-content: #e6edf7;
+  --color-primary: #7aa2ff;
+  --color-primary-content: #0b1220;
+  --color-secondary: #4fd1c5;
+  --color-secondary-content: #04201d;
+  --color-accent: #b79cff;
+  --color-accent-content: #140a2e;
+  --color-neutral: #263248;
+  --color-neutral-content: #e6edf7;
+  --color-info: #5cc0f2;
+  --color-info-content: #04202e;
+  --color-success: #4ade80;
+  --color-success-content: #04200f;
+  --color-warning: #fbbf24;
+  --color-warning-content: #231600;
+  --color-error: #f87171;
+  --color-error-content: #2a0606;
+  --radius-box: 1rem;
+  --radius-field: 0.625rem;
+}
+
+/* Background gradient behind the glass panels. */
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(60rem 40rem at 10% -10%, color-mix(in oklab, var(--color-primary) 28%, transparent), transparent),
+    radial-gradient(50rem 36rem at 100% 0%, color-mix(in oklab, var(--color-accent) 22%, transparent), transparent),
+    var(--color-base-100);
+  background-attachment: fixed;
+  color: var(--color-base-content);
+}
+
+/* Glass surface. Text sits on an opaque-enough fill so contrast does not depend on what is behind. */
+.glass-panel {
+  background: color-mix(in oklab, var(--color-base-100) 72%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  border-radius: var(--radius-box);
+  box-shadow: 0 8px 32px color-mix(in oklab, black 14%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* One focus ring for every interactive element (FR-030). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Reduced transparency: solid surfaces, no blur. Media query first; see research R25. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    background: var(--color-base-200);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Fallback hook for when the WebView does not report the setting. */
+:root[data-reduce-transparency="true"] .glass-panel {
+  background: var(--color-base-200);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Reduced motion: no animation or transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

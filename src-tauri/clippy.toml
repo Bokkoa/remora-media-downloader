@@ -1,0 +1,3 @@
+# Constitution section 8: unwrap and expect are errors everywhere except in tests.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
