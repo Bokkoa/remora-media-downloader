@@ -334,3 +334,9 @@ US3 (audio), US4 (metadata and history), US5 (playlists), US6 (browser link), ea
 - A task is done when its tests pass and the gates pass, not when the code compiles.
 - Never test against real yt-dlp or ffmpeg in automated tests (constitution §7). The real tools are used only in the manual quickstart (T045, T067, T075, T085, T093, T098, T106).
 - The review checklist `checklists/desktop-ux-lifecycle.md` is reviewer-owned. `/speckit-implement` reads it as a gate and does not tick it.
+
+## Phase 10: Convergence
+
+- [ ] T108 Launch the app once (`npm run tauri dev`) and confirm the glass shell renders under the strict CSP (no blocked styles or scripts, no console errors); relax only what is proven necessary per T004/T030 (partial)
+- [ ] T109 Add the reduced-transparency fallback hook: set `data-reduce-transparency` on the root element when the WebView does not report `prefers-reduced-transparency`, per research R25 / FR-032 (partial)
+- [ ] T110 Update `contracts/ipc.md` header: wire types live in `src/ipc/types.ts` and `src-tauri/src/ipc/` (no `dto.rs` exists yet), or create `dto.rs` when US1 needs it, per plan: IPC contract (partial)

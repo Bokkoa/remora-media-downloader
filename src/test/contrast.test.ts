@@ -60,3 +60,65 @@ describe.each(["remora-light", "remora-dark"])("%s theme", (name) => {
     expect(contrast(colors[fg], colors[bg])).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// --- Spec 002: surfaces, control boundaries and glass limits -------------------------------
+
+/** Mixes `fg` into `bg` by `fgPercent`, like `color-mix(in srgb, fg P%, bg)`. */
+function mix(fg: string, bg: string, fgPercent: number): string {
+  const part = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const channel = (i: number) =>
+    Math.round((part(fg, i) * fgPercent) / 100 + (part(bg, i) * (100 - fgPercent)) / 100)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(0)}${channel(1)}${channel(2)}`;
+}
+
+/** A percentage custom property declared in `:root`, such as `--glass-opacity: 72%`. */
+function percentToken(name: string): number {
+  const match = css.match(new RegExp(`${name}:\\s*(\\d+)%`));
+  if (!match) throw new Error(`${name} is missing from index.css`);
+  return Number(match[1]);
+}
+
+describe("design tokens (FR-011, FR-015)", () => {
+  it("keeps glass at least 70% opaque and the blur at most 20 px", () => {
+    expect(percentToken("--glass-opacity")).toBeGreaterThanOrEqual(70);
+    const blur = css.match(/--glass-blur:\s*(\d+)px/);
+    expect(blur).not.toBeNull();
+    expect(Number(blur?.[1])).toBeLessThanOrEqual(20);
+  });
+});
+
+describe.each(["remora-light", "remora-dark"])("%s surfaces and controls", (name) => {
+  const colors = theme(name);
+
+  it("control boundaries (enabled and disabled) are at least 3:1 on every surface", () => {
+    const border = mix(colors["base-content"], colors["base-100"], percentToken("--control-border-mix"));
+    for (const surface of ["base-100", "base-200", "base-300"]) {
+      expect(contrast(border, colors[surface]), `border on ${surface}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("text on glass stays at least 4.5:1 even over the worst backdrop (pure black or white)", () => {
+    const opacity = percentToken("--glass-opacity");
+    for (const backdrop of ["#000000", "#ffffff"]) {
+      const glass = mix(colors["base-100"], backdrop, opacity);
+      expect(contrast(colors["base-content"], glass), `on ${backdrop}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("text on the overlay surface is at least 4.5:1", () => {
+    const overlay = mix(colors["base-200"], "#000000", 94);
+    const overlayOnWhite = mix(colors["base-200"], "#ffffff", 94);
+    expect(contrast(colors["base-content"], overlay)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors["base-content"], overlayOnWhite)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the information colour (state icon) is at least 3:1 on the base surface", () => {
+    expect(contrast(colors["info"], colors["base-100"])).toBeGreaterThanOrEqual(3);
+  });
+
+  it("the active-section marker (primary) is at least 3:1 on the base surface", () => {
+    expect(contrast(colors["primary"], colors["base-100"])).toBeGreaterThanOrEqual(3);
+  });
+});

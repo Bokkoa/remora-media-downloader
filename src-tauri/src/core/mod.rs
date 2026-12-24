@@ -9,3 +9,4 @@ pub mod job;
 pub mod metadata;
 pub mod preview;
 pub mod redact;
+pub mod window_place;

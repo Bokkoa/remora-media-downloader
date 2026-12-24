@@ -60,6 +60,40 @@
   --radius-field: 0.625rem;
 }
 
+/* Design tokens (spec 002, plan R9). One place for type, spacing, shapes, surfaces and layout. */
+:root {
+  /* Type scale: 12, 14, 16, 20, 28 px, in rem so Windows text size and zoom are respected. */
+  --fs-1: 0.75rem;
+  --fs-2: 0.875rem;
+  --fs-3: 1rem;
+  --fs-4: 1.25rem;
+  --fs-5: 1.75rem;
+  /* Spacing on a 4 px step. */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  /* Two corner radii: 8 and 16 px. */
+  --radius-sm: 0.5rem;
+  --radius-lg: 1rem;
+  /* Surface levels: base, raised glass, overlay. Glass limits come from FR-011. */
+  --glass-opacity: 72%;
+  --glass-blur: 16px;
+  --surface-base: var(--color-base-100);
+  --surface-raised: color-mix(in srgb, var(--color-base-100) var(--glass-opacity), transparent);
+  --surface-overlay: color-mix(in srgb, var(--color-base-200) 94%, transparent);
+  /* Control boundary: this much of the text colour mixed into the surface (3:1, FR-015). */
+  --control-border-mix: 58%;
+  --control-border: color-mix(in srgb, var(--color-base-content) var(--control-border-mix), var(--color-base-100));
+  /* Layout: sidebar 240 / 72 px, content text at most 960 px (FR-012). */
+  --sidebar-expanded: 15rem;
+  --sidebar-collapsed: 4.5rem;
+  --content-max: 60rem;
+  font-size: 100%;
+}
+
 /* Background gradient behind the glass panels. */
 body {
   min-height: 100vh;
@@ -73,18 +107,96 @@ body {
 
 /* Glass surface. Text sits on an opaque-enough fill so contrast does not depend on what is behind. */
 .glass-panel {
-  background: color-mix(in oklab, var(--color-base-100) 72%, transparent);
+  background: var(--surface-raised);
   border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
-  border-radius: var(--radius-box);
+  border-radius: var(--radius-lg);
   box-shadow: 0 8px 32px color-mix(in oklab, black 14%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 }
 
 /* One focus ring for every interactive element (FR-030). */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* Control states (spec 002, FR-013). One definition per control kind: resting, hover,
+   focus (the global ring above), pressed and disabled. Disabled text is exempt from 4.5:1
+   but the boundary keeps 3:1 and the look differs from enabled. */
+.nav-item,
+.r-button,
+.r-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 2.5rem;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-base-content);
+  font-size: var(--fs-2);
+  cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+}
+.r-button,
+.r-choice {
+  border-color: var(--control-border);
+}
+.nav-item:hover:not(:disabled),
+.r-button:hover:not(:disabled),
+.r-choice:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+}
+.nav-item:active:not(:disabled),
+.r-button:active:not(:disabled),
+.r-choice:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+}
+.nav-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  box-shadow: inset 4px 0 0 var(--color-primary);
+  font-weight: 600;
+}
+.r-choice[aria-checked="true"] {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  border-color: var(--color-primary);
+}
+.nav-item:disabled,
+.r-button:disabled,
+.r-choice:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--control-border);
+  color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+  background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
+}
+/* Toggle switch (footer theme switch). */
+.r-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 2.5rem;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-base-content);
+  font-size: var(--fs-2);
+  cursor: pointer;
+}
+.r-switch:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+}
+.r-switch:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-base-content) 16%, transparent);
+}
+.r-switch:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
 }
 
 /* Reduced transparency: solid surfaces, no blur. Media query first; see research R25. */
@@ -112,4 +224,91 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Shell layout (spec 002, FR-001, FR-007, FR-008). */
+.shell {
+  display: flex;
+  gap: var(--sp-4);
+  min-height: 100vh;
+  padding: var(--sp-4);
+}
+.sidebar {
+  position: sticky;
+  top: var(--sp-4);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: var(--sidebar-expanded);
+  height: calc(100vh - 2 * var(--sp-4));
+  padding: var(--sp-3);
+}
+.sidebar[data-collapsed="true"] {
+  width: var(--sidebar-collapsed);
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 2.5rem;
+  padding: 0 var(--sp-2);
+}
+.sidebar-name {
+  font-size: var(--fs-4);
+  font-weight: 700;
+}
+.sidebar[data-collapsed="true"] .sidebar-name {
+  display: none;
+}
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: auto;
+}
+.sidebar .nav-item {
+  position: relative;
+  width: 100%;
+}
+.sidebar[data-collapsed="true"] .nav-item {
+  justify-content: center;
+}
+/* Collapsed: the label keeps its place for assistive technology and shows as a tooltip on hover and focus. */
+.sidebar[data-collapsed="true"] .nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sidebar[data-collapsed="true"] .nav-item:hover .nav-label,
+.sidebar[data-collapsed="true"] .nav-item:focus-visible .nav-label {
+  left: calc(100% + var(--sp-2));
+  top: 50%;
+  width: auto;
+  height: auto;
+  padding: var(--sp-1) var(--sp-3);
+  overflow: visible;
+  clip-path: none;
+  transform: translateY(-50%);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-overlay);
+  font-size: var(--fs-2);
+  z-index: 40;
+}
+.content {
+  flex: 1;
+  min-width: 0;
+}
+.content-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
 }
